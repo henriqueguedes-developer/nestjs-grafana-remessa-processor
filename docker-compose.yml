@@ -1,0 +1,43 @@
+services:
+  postgres:
+    image: postgres:15
+    container_name: fidc_postgres
+    restart: always
+    environment:
+      - POSTGRES_USER=docker
+      - POSTGRES_PASSWORD=docker
+      - POSTGRES_DB=fidc_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: fidc_rabbitmq
+    restart: always
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+
+  prometheus: # <-- NOVO SERVIÇO
+    image: prom/prometheus
+    container_name: fidc_prometheus
+    restart: always
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml # <-- Conecta ao nosso arquivo de config
+    ports:
+      - "9090:9090" # Porta da interface web do Prometheus
+
+  grafana: 
+    image: grafana/grafana
+    container_name: fidc_grafana
+    restart: always
+    ports:
+      - "3000:3000" # Porta da interface web do Grafana
+    volumes:
+      - grafana_data:/var/lib/grafana
+
+volumes:
+  postgres_data:
+  grafana_data: 
